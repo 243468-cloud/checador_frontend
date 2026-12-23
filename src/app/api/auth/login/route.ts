@@ -14,7 +14,16 @@ export async function POST(request: Request) {
       body: JSON.stringify(body),
     });
 
-    const data = await backendRes.json();
+    const rawText = await backendRes.text();
+    let data: any = null;
+    try {
+      data = rawText ? JSON.parse(rawText) : {};
+    } catch {
+      return NextResponse.json(
+        { error: 'El servidor está iniciando o no devolvió una respuesta válida. Intenta de nuevo en unos segundos.' },
+        { status: backendRes.status >= 500 ? backendRes.status : 502 }
+      );
+    }
 
     if (!backendRes.ok) {
       return NextResponse.json(data, { status: backendRes.status });
